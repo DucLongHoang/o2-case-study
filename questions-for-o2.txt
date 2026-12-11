@@ -1,0 +1,14 @@
+Subject: Case study – two questions about the store data
+
+Hello,
+
+while preparing the case study I went through the store export and have two questions about the data.
+
+1. The Sušice store from the second example question is not in the export.
+The export from 11 Dec 2026 lists 139 stores, and none of them is in Sušice or on Hrádecká street; the only Tesco stores are in Ostrava, Břeclav and Rychnov nad Kněžnou. I assume the store has closed since the assignment was written. Unless you tell me otherwise, I will treat it as a store that does not exist, which the assistant should answer honestly ("I can't find that store") instead of giving the hours of a different one.
+
+2. What do the three opening-hours fields mean, and which one should a customer-facing answer trust?
+My reading of the data: openingHoursOriginal is the regular schedule, openingHoursRaw is the actual one with exceptions applied, and openingHours is openingHoursRaw rewritten without dates. The one store where they differ is Masarykovo náměstí 96/2, Brandýs nad Labem: on Saturday 12 Dec, Original says 8:00–12:00 and Raw says closed, and openingHours shows Saturday as closed, which on its own would read as "closed every Saturday". Is that reading correct?
+
+Thank you,
+Duc Long Hoang
