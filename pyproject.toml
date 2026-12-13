@@ -23,6 +23,10 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = "o2rag"
 
+[tool.uv]
+default-groups = ["dev", "ui"]
+link-mode = "copy"
+
 # CPU-only PyTorch: the default Linux wheel pulls ~3 GB of CUDA libraries we never use.
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
@@ -50,4 +54,8 @@ dev = [
     "ipykernel>=7.4.0",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
+]
+ui = [
+    "httpx>=0.29.0",
+    "streamlit>=1.68.0",
 ]
