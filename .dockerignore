@@ -1,0 +1,9 @@
+*
+!pyproject.toml
+!uv.lock
+!src
+!data
+!ui
+!.streamlit
+**/__pycache__
+**/.mypy_cache
