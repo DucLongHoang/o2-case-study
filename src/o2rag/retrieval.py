@@ -12,13 +12,13 @@ def reciprocal_rank_fusion(rankings: list[list[Chunk]]) -> list[Chunk]:
 
 
 class Index:
-    def __init__(self, chunks: list[Chunk], embedding_model: str) -> None:
-        raise NotImplementedError
-
-    def bm25(self, query: str, k: int) -> list[Chunk]:
+    def __init__(self, chunks: list[Chunk], model_name: str) -> None:
         raise NotImplementedError
 
     def dense(self, query: str, k: int) -> list[Chunk]:
+        raise NotImplementedError
+
+    def bm25(self, query: str, k: int) -> list[Chunk]:
         raise NotImplementedError
 
     def hybrid(self, query: str, k: int) -> list[Chunk]:

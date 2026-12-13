@@ -46,7 +46,7 @@ def health() -> dict[str, str]:
 
 
 @app.post("/ask")
-async def ask(body: AskRequest, request: Request) -> AskResponse:
+def ask(body: AskRequest, request: Request) -> AskResponse:
     raise NotImplementedError
 
 
@@ -56,5 +56,5 @@ def list_models() -> dict:
 
 
 @app.post("/v1/chat/completions", response_model=None)
-async def chat_completions(body: ChatRequest, request: Request) -> StreamingResponse | dict:
+def chat_completions(body: ChatRequest, request: Request) -> StreamingResponse | dict:
     raise NotImplementedError

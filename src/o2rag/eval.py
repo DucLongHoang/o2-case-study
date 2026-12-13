@@ -1,7 +1,6 @@
 from collections.abc import Callable
 from pathlib import Path
 
-from langgraph.graph.state import CompiledStateGraph
 from pydantic import BaseModel
 
 from o2rag.models import Chunk, Store
@@ -17,7 +16,7 @@ def load_golden(path: Path) -> list[GoldenItem]:
     raise NotImplementedError
 
 
-def template_items(stores: list[Store], n: int, seed: int = 0) -> list[GoldenItem]:
+def template_items(stores: list[Store]) -> list[GoldenItem]:
     raise NotImplementedError
 
 
@@ -35,5 +34,5 @@ def eval_retrieval(
     raise NotImplementedError
 
 
-async def eval_answers(graph: CompiledStateGraph, items: list[GoldenItem]) -> dict[str, float]:
+def eval_answers(answer: Callable[[str], str], items: list[GoldenItem]) -> dict[str, float]:
     raise NotImplementedError
