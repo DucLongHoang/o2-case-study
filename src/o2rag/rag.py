@@ -22,11 +22,15 @@ never turn one dated exception into a weekly rule.
 
 
 def build_prompt(question: str, chunks: list[Chunk]) -> str:
-    today = dt.datetime.now(TIMEZONE).date()
+    now = dt.datetime.now(TIMEZONE)
     stores = "\n\n".join(
         f'<store id="{chunk.store_id}">\n{chunk.text}\n</store>' for chunk in chunks
     )
-    return f"Today is {today:%A %d.%m.%Y}.\n\n<stores>\n{stores}\n</stores>\n\nQuestion: {question}"
+    return (
+        f"Now is {now:%A %d.%m.%Y %H:%M} (Prague time).\n\n"
+        f"<stores>\n{stores}\n</stores>\n\n"
+        f"Question: {question}"
+    )
 
 
 def answer(

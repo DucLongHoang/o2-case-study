@@ -1,18 +1,23 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
-from fastapi.responses import StreamingResponse
+import anthropic
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from o2rag.config import Settings
+from o2rag.data import load_export, store_to_chunk
 from o2rag.models import Chunk
+from o2rag.rag import answer
+from o2rag.retrieval import Index
 
 settings = Settings()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    raise NotImplementedError
+    stores = load_export(settings.data_path).premises
+    app.state.index = Index([store_to_chunk(store) for store in stores], settings.embedding_model)
+    app.state.client = anthropic.Anthropic()
     yield
 
 
@@ -29,17 +34,6 @@ class AskResponse(BaseModel):
     version: str
 
 
-class ChatMessage(BaseModel):
-    role: str
-    content: str
-
-
-class ChatRequest(BaseModel):
-    model: str
-    messages: list[ChatMessage]
-    stream: bool = False
-
-
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "version": settings.app_version}
@@ -47,14 +41,14 @@ def health() -> dict[str, str]:
 
 @app.post("/ask")
 def ask(body: AskRequest, request: Request) -> AskResponse:
-    raise NotImplementedError
-
-
-@app.get("/v1/models")
-def list_models() -> dict:
-    raise NotImplementedError
-
-
-@app.post("/v1/chat/completions", response_model=None)
-def chat_completions(body: ChatRequest, request: Request) -> StreamingResponse | dict:
-    raise NotImplementedError
+    try:
+        text, chunks = answer(
+            request.app.state.client,
+            request.app.state.index,
+            body.question,
+            settings.llm_model,
+            settings.top_k,
+        )
+    except anthropic.APIError as error:
+        raise HTTPException(status_code=502, detail="The language model is unavailable.") from error
+    return AskResponse(answer=text, sources=chunks, version=settings.app_version)
