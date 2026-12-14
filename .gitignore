@@ -12,4 +12,6 @@ __pycache__/
 
 # The assignment PDF names O2 staff and their e-mails
 *.pdf
+!assignment.pdf
+!presentation/o2-case-study.pdf
 questions-for-o2.txt

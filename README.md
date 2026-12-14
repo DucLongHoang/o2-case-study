@@ -2,6 +2,8 @@
 
 Answers questions about O2 stores from the public store export, using RAG: hybrid search (BM25 + embeddings) finds the 5 best matching stores, and Claude writes the answer from them.
 
+- **Assignment:** [assignment.pdf](assignment.pdf)
+- **Presentation:** [PDF](presentation/o2-case-study.pdf), [PowerPoint](presentation/o2-case-study.pptx)
 - **Part 1 (RAG):** code in [src/rag](src/rag), see [Test results](#test-results)
 - **Part 2 (Kubernetes):** manifests and answers in [k8s](k8s)
 
