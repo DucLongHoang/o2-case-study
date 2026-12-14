@@ -1,4 +1,10 @@
 {"question": "What is the phone number of the O2 store in OC Metropole Zličín?", "expected_store_id": "734", "expected_substrings": ["257210978"]}
 {"question": "Jaké je telefonní číslo na prodejnu O2 v Metropoli Zličín?", "expected_store_id": "734", "expected_substrings": ["257210978"]}
 {"question": "What are the opening hours of the O2 store in OC Tesco, Hrádecká 1310, Sušice?", "expected_store_id": null, "expected_substrings": []}
-{"question": "Is the O2 store on Masarykovo náměstí in Brandýs nad Labem open on Saturday 12 December 2026?", "expected_store_id": "800", "expected_substrings": []}
+{"question": "Is the O2 store on Masarykovo náměstí in Brandýs nad Labem open on Saturday 12 December 2026?", "expected_store_id": "800", "expected_substrings": ["closed"]}
+{"question": "Jaké je telefonní číslo na O2 v Telči?", "expected_store_id": null, "expected_substrings": []}
+{"question": "Jaká je otevírací doba O2 v Mikulově?", "expected_store_id": null, "expected_substrings": []}
+{"question": "telefon na o2 trebon", "expected_store_id": null, "expected_substrings": []}
+{"question": "What is the phone number of the O2 store in Bratislava?", "expected_store_id": null, "expected_substrings": []}
+{"question": "When is the O2 store in OC Kaufland, Aš open?", "expected_store_id": null, "expected_substrings": []}
+{"question": "Prosim o telefonni cislo na OC Kaufland", "expected_store_id": null, "expected_substrings": []}

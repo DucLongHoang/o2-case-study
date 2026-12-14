@@ -6,6 +6,8 @@ from pydantic import BaseModel
 
 from o2rag.models import Chunk, Store
 
+PHONE_OR_TIME = re.compile(r"\d{3} ?\d{3} ?\d{3}|\d{1,2}:\d{2}")
+
 
 class GoldenItem(BaseModel):
     question: str
@@ -74,5 +76,63 @@ def eval_retrieval(
     }
 
 
-def eval_answers(answer: Callable[[str], str], items: list[GoldenItem]) -> dict[str, float]:
-    raise NotImplementedError
+def is_correct(item: GoldenItem, text: str) -> bool:
+    if not item.expected_substrings:
+        return PHONE_OR_TIME.search(text) is None
+
+    compact_text = text.replace(" ", "").lower()
+    return all(
+        expected.replace(" ", "").lower() in compact_text for expected in item.expected_substrings
+    )
+
+
+def eval_answers(
+    answer: Callable[[str], str], items: list[GoldenItem]
+) -> tuple[dict[str, float], list[str]]:
+    answered: list[bool] = []
+    refused: list[bool] = []
+    mistakes: list[str] = []
+
+    for item in items:
+        text = answer(item.question)
+        correct = is_correct(item, text)
+        if item.expected_substrings:
+            answered.append(correct)
+        else:
+            refused.append(correct)
+        if not correct:
+            mistakes.append(f"{item.question} -> {text}")
+
+    metrics = {
+        "n_answerable": len(answered),
+        "accuracy": sum(answered) / len(answered) if answered else 0.0,
+        "n_unanswerable": len(refused),
+        "refusal_rate": sum(refused) / len(refused) if refused else 0.0,
+    }
+    return metrics, mistakes
+
+
+if __name__ == "__main__":
+    import anthropic
+
+    from o2rag.config import Settings
+    from o2rag.data import load_export, store_to_chunk
+    from o2rag.rag import answer
+    from o2rag.retrieval import Index
+
+    settings = Settings()
+    stores = load_export(settings.data_path).premises
+    index = Index([store_to_chunk(store) for store in stores], settings.embedding_model)
+    client = anthropic.Anthropic()
+    items = template_items(stores) + load_golden(Path("data/golden_manual.jsonl"))
+
+    for name, search in [("bm25", index.bm25), ("dense", index.dense), ("hybrid", index.hybrid)]:
+        print(name, eval_retrieval(search, items, settings.top_k))
+
+    metrics, mistakes = eval_answers(
+        lambda question: answer(client, index, question, settings.llm_model, settings.top_k)[0],
+        items,
+    )
+    print("answers", metrics)
+    for mistake in mistakes:
+        print("WRONG:", mistake)

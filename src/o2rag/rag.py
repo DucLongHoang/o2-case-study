@@ -7,7 +7,7 @@ from o2rag.models import Chunk
 from o2rag.retrieval import Index
 
 TIMEZONE = ZoneInfo("Europe/Prague")
-MAX_TOKENS = 500
+MAX_TOKENS = 2000
 
 SYSTEM_PROMPT = """You answer customer questions about O2 stores in the Czech Republic.
 
@@ -18,6 +18,10 @@ Rules:
 Do not guess, do not answer about a different store, and do not list the other stores.
 - Opening hours are listed per date. Answer about a specific day from its date, and \
 never turn one dated exception into a weekly rule.
+- If several stores match, do not list or count them, because the search results are only a \
+sample. Ask the customer to repeat the question with the town or street.
+- If asked whether a store is open today, compare the opening hours with the current time \
+and start with whether it is open right now.
 - Answer in the language of the question, in one or two sentences."""
 
 
@@ -40,7 +44,8 @@ def answer(
     response = client.messages.create(
         model=model,
         max_tokens=MAX_TOKENS,
-        thinking={"type": "disabled"},
+        thinking={"type": "adaptive"},
+        output_config={"effort": "medium"},
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": build_prompt(question, chunks)}],
     )
