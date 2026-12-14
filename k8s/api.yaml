@@ -1,12 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: api
+  name: o2-rag-api
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app: api
+      app: o2-rag-api
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -15,8 +15,17 @@ spec:
   template:
     metadata:
       labels:
-        app: api
+        app: o2-rag-api
     spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [hetzner-02]
       topologySpreadConstraints:
         - topologyKey: kubernetes.io/hostname
           maxSkew: 1
@@ -25,11 +34,11 @@ spec:
           matchLabelKeys: [pod-template-hash]
           labelSelector:
             matchLabels:
-              app: api
+              app: o2-rag-api
       securityContext:
         runAsNonRoot: true
       containers:
-        - name: api
+        - name: o2-rag-api
           image: o2-rag-api:v1
           ports:
             - containerPort: 8000
@@ -55,10 +64,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: api
+  name: o2-rag-api
 spec:
   selector:
-    app: api
+    app: o2-rag-api
   ports:
     - port: 80
       targetPort: 8000

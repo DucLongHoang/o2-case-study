@@ -3,9 +3,5 @@ apiVersion: kind.x-k8s.io/v1alpha4
 name: o2-rag
 nodes:
   - role: control-plane
-    extraPortMappings:
-      - containerPort: 30501
-        hostPort: 8501
-        listenAddress: 127.0.0.1
   - role: worker
   - role: worker

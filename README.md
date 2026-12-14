@@ -29,22 +29,11 @@ Most questions come from two templates, and some were also used to improve the a
 
 Known weakness: city districts. OC Eden is in Vršovice, but the export only says "U Slavie 1527, Praha", so a question about Vršovice does not find it.
 
-## Hello world on Kubernetes
+## Run it on Kubernetes
 
-A web page on one worker calls a backend on the other. Needs `kind` and `kubectl`.
+The manifests run one API pod and two UI pods, one on each node. The UI calls the API through its Service at `http://o2-rag-api`.
 
-```bash
-kind create cluster --config k8s/kind-config.yaml
-kubectl apply -f k8s/hello-world.yaml
-kubectl get pods -o wide
-kubectl port-forward service/hello-web 8080:80
-```
-
-Open http://localhost:8080. Delete the cluster with `kind delete cluster --name o2-rag`.
-
-## Run the assistant on Kubernetes
-
-Needs `kind` and `kubectl`. Stop Docker Compose first, because both use port 8501.
+To try it locally with `kind` and `kubectl`:
 
 ```bash
 docker compose build
@@ -53,6 +42,7 @@ kind load docker-image o2-rag-api:v1 o2-rag-ui:v1 --name o2-rag
 kubectl create secret generic anthropic --from-env-file=.env
 kubectl apply -f k8s/api.yaml -f k8s/ui.yaml
 kubectl get pods -o wide
+kubectl port-forward service/o2-rag-ui 8501:80
 ```
 
-The cluster has one control plane and two workers. The UI and the API each run two pods, one per worker, and the UI calls the API through its Service at `http://api`.
+Open http://localhost:8501. Delete the cluster with `kind delete cluster --name o2-rag`.
