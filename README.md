@@ -4,7 +4,7 @@ Answers questions about O2 stores from the public store export, using RAG: hybri
 
 - **Assignment:** [assignment.pdf](assignment.pdf)
 - **Presentation:** [PDF](presentation/o2-case-study.pdf), [PowerPoint](presentation/o2-case-study.pptx)
-- **Part 1 (RAG):** code in [src/rag](src/rag), see [Test results](#test-results)
+- **Part 1 (RAG):** code in [src/rag](src/rag)
 - **Part 2 (Kubernetes):** manifests and answers in [k8s](k8s)
 
 ## Run it
@@ -16,20 +16,6 @@ docker compose up --build
 ```
 
 UI: http://localhost:8501, API docs: http://localhost:8000/docs
-
-## Test results
-
-Measured with [src/rag/eval.py](src/rag/eval.py).
-
-| Test | Result |
-|---|---|
-| Right store in the top 5 | 281 of 281 questions |
-| Expected fact in the answer | 279 of 279 questions |
-| No invented phone number or hours when there is no right answer | 9 of 9 questions |
-
-Most questions come from two templates, and some were also used to improve the app. The results show that the pipeline works, not that it is always right.
-
-Known weakness: city districts. OC Eden is in Vršovice, but the export only says "U Slavie 1527, Praha", so a question about Vršovice does not find it.
 
 ## Kubernetes
 
