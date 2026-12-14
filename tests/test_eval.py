@@ -1,6 +1,6 @@
 import pytest
 
-from rag.eval import GoldenItem, eval_answers, hit_rate, mean_reciprocal_rank
+from rag.eval import GoldenItem, eval_answers, harder_items, hit_rate, mean_reciprocal_rank
 
 
 def test_hit_rate_counts_misses():
@@ -26,3 +26,9 @@ def test_eval_answers_scores_facts_and_refusals():
     assert metrics["accuracy"] == 1.0
     assert metrics["refusal_rate"] == 0.5
     assert len(mistakes) == 1
+
+
+def test_harder_items_have_no_accents_or_house_number(stores):
+    palladium = next(item for item in harder_items(stores) if item.expected_store_id == "740")
+    assert "namesti republiky, praha" in palladium.question
+    assert "1078" not in palladium.question

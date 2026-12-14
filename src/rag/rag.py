@@ -40,7 +40,7 @@ def build_prompt(question: str, chunks: list[Chunk]) -> str:
 def answer(
     client: anthropic.Anthropic, index: Index, question: str, model: str, k: int
 ) -> tuple[str, list[Chunk]]:
-    chunks = index.dense(question, k)
+    chunks = index.hybrid(question, k)
     response = client.messages.create(
         model=model,
         max_tokens=MAX_TOKENS,

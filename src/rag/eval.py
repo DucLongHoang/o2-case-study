@@ -5,6 +5,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from rag.models import Chunk, Store
+from rag.retrieval import normalize
 
 PHONE_OR_TIME = re.compile(r"\d{3} ?\d{3} ?\d{3}|\d{1,2}:\d{2}")
 
@@ -20,9 +21,12 @@ def load_golden(path: Path) -> list[GoldenItem]:
         return [GoldenItem.model_validate_json(line) for line in file if line.strip()]
 
 
+def without_house_number(text: str) -> str:
+    return re.sub(r"\s+\d[\w/]*$", "", text)
+
+
 def short_name(store: Store) -> str:
-    first_part = store.name.split(",")[0]
-    return re.sub(r"\s+\d[\w/]*$", "", first_part)
+    return without_house_number(store.name.split(",")[0])
 
 
 def template_items(stores: list[Store]) -> list[GoldenItem]:
@@ -34,6 +38,24 @@ def template_items(stores: list[Store]) -> list[GoldenItem]:
         )
         for store in stores
     ]
+
+
+def harder_items(stores: list[Store]) -> list[GoldenItem]:
+    items = []
+    for store in stores:
+        street = without_house_number(store.address.street)
+        question = (
+            f"Dobrý den, hledám obchod na {street}, {store.address.city}. "
+            "Dejte mi prosím kontakt, jak email tak telefon"
+        )
+        items.append(
+            GoldenItem(
+                question=normalize(question),
+                expected_store_id=store.id,
+                expected_substrings=[phone.number for phone in store.phones],
+            )
+        )
+    return items
 
 
 def hit_rate(ranks: list[int | None]) -> float:
@@ -125,6 +147,7 @@ if __name__ == "__main__":
     index = Index([store_to_chunk(store) for store in stores], settings.embedding_model)
     client = anthropic.Anthropic()
     items = template_items(stores) + load_golden(Path("data/golden_manual.jsonl"))
+    items += harder_items(stores)
 
     for name, search in [("bm25", index.bm25), ("dense", index.dense), ("hybrid", index.hybrid)]:
         print(name, eval_retrieval(search, items, settings.top_k))

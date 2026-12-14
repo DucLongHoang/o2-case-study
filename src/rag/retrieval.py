@@ -11,11 +11,13 @@ from rag.models import Chunk
 RRF_K = 60
 
 
-def tokenize(text: str) -> list[str]:
+def normalize(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", text.lower())
-    folded = "".join(char for char in decomposed if not unicodedata.combining(char))
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
 
-    return re.findall(r"\w+", folded)
+
+def tokenize(text: str) -> list[str]:
+    return re.findall(r"\w+", normalize(text))
 
 
 def reciprocal_rank_fusion(rankings: list[list[Chunk]]) -> list[Chunk]:
@@ -34,12 +36,12 @@ class Index:
         self.chunks = chunks
         self.model = SentenceTransformer(model_name)
         self.embeddings = self.model.encode(
-            [f"passage: {chunk.text}" for chunk in chunks], normalize_embeddings=True
+            [f"passage: {normalize(chunk.text)}" for chunk in chunks], normalize_embeddings=True
         )
         self.bm25_index = BM25Okapi([tokenize(chunk.text) for chunk in chunks])
 
     def dense(self, query: str, k: int) -> list[Chunk]:
-        query_vector = self.model.encode(f"query: {query}", normalize_embeddings=True)
+        query_vector = self.model.encode(f"query: {normalize(query)}", normalize_embeddings=True)
         return self._top(self.embeddings @ query_vector, k)
 
     def bm25(self, query: str, k: int) -> list[Chunk]:
