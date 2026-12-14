@@ -31,70 +31,27 @@ Most questions come from two templates, and some were also used to improve the a
 
 Known weakness: city districts. OC Eden is in Vršovice, but the export only says "U Slavie 1527, Praha", so a question about Vršovice does not find it.
 
-## Run it on Kubernetes
+## Kubernetes
 
-The cluster is two servers in one private network, running [k3s](https://k3s.io):
+The app runs on two servers with [k3s](https://k3s.io), live at https://o2.duclonghoang.com (login required).
 
 | Node | Role | Pods |
 |---|---|---|
 | `hetzner-01` | worker | UI |
 | `hetzner-02` | control plane, also runs pods | UI, API |
 
-The UI calls the API through its Service at `http://o2-rag-api`, so the UI on `hetzner-01` gets its answers from the API on `hetzner-02`.
+The UI calls the API through its Service at `http://o2-rag-api`, so the UI on `hetzner-01` gets its answers from the API on `hetzner-02`. The servers talk over a private network, and Caddy handles HTTPS and the login.
 
-### 1. Create the cluster
-
-`IP_1` and `IP_2` are the private IPs of the two servers, and `enp7s0` is the private network interface.
-
-Allow traffic between the servers, pods and services. Run this on both, with the IP of the other server:
+The cluster was created with:
 
 ```bash
-sudo ufw allow in on enp7s0 from OTHER_IP
-sudo ufw allow from 10.42.0.0/16
-sudo ufw allow from 10.43.0.0/16
-```
+# hetzner-02
+curl -sfL https://get.k3s.io | sh -s - server --node-ip IP_2 --advertise-address IP_2 \
+  --flannel-iface enp7s0 --disable traefik --disable servicelb
 
-On `hetzner-02`, install the control plane and show the join token:
-
-```bash
-curl -sfL https://get.k3s.io | sh -s - server \
-  --node-ip IP_2 --advertise-address IP_2 --flannel-iface enp7s0 \
-  --disable traefik --disable servicelb
-sudo cat /var/lib/rancher/k3s/server/node-token
-```
-
-On `hetzner-01`, join the cluster:
-
-```bash
+# hetzner-01
 curl -sfL https://get.k3s.io | K3S_URL=https://IP_2:6443 K3S_TOKEN=TOKEN \
   sh -s - agent --node-ip IP_1 --flannel-iface enp7s0
 ```
 
-### 2. Copy the images and manifests
-
-There is no image registry, so the images are copied to the servers:
-
-```bash
-docker compose build
-docker save o2-rag-api:v1 o2-rag-ui:v1 | gzip | ssh hetzner-02 "cat > o2-rag.tar.gz"
-docker save o2-rag-ui:v1 | gzip | ssh hetzner-01 "cat > o2-rag.tar.gz"
-scp k8s/api.yaml k8s/ui.yaml hetzner-02:
-```
-
-On both servers:
-
-```bash
-gunzip -c o2-rag.tar.gz | sudo k3s ctr images import -
-```
-
-### 3. Start the app
-
-On `hetzner-02`:
-
-```bash
-sudo k3s kubectl create secret generic anthropic --from-literal=ANTHROPIC_API_KEY=YOUR_KEY
-sudo k3s kubectl apply -f api.yaml -f ui.yaml
-sudo k3s kubectl get pods -o wide
-```
-
-The app is live at https://o2.duclonghoang.com. Caddy on `hetzner-02` handles HTTPS and the login, and forwards requests to the `o2-rag-ui` Service.
+The app is defined in [api.yaml](k8s/api.yaml) and [ui.yaml](k8s/ui.yaml), and started with `kubectl apply -f api.yaml -f ui.yaml`.
