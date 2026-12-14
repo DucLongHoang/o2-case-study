@@ -1,17 +1,17 @@
 [theme]
 base = "light"
-backgroundColor = "#F0EEE6"
-secondaryBackgroundColor = "#E8E6DC"
-textColor = "#141413"
-primaryColor = "#CC785C"
-linkColor = "#A9583E"
-borderColor = "#DAD7CC"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EDF2FC"
+textColor = "#101B3B"
+primaryColor = "#0B4FD8"
+linkColor = "#0B4FD8"
+borderColor = "#C9D5EC"
 showWidgetBorder = true
 baseRadius = "0.9rem"
 baseFontSize = 16
-font = "sans-serif"
-headingFont = "serif"
-headingFontWeights = [500, 500, 500]
+font = "Calibri, Carlito, sans-serif"
+headingFont = "Calibri, Carlito, sans-serif"
+headingFontWeights = [700, 700, 700]
 
 [client]
 toolbarMode = "minimal"
