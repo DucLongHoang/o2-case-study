@@ -1,0 +1,31 @@
+• What are basic parts of the Kubernetes cluster?
+Control Plane + Worker Nodes, with Pod being the smallest deployable unit in k8s (part of worker nodes). Control plane consists of Controller manager, Scheduler, etcd, and API server
+Worker nodes consist of kubelet, container runtime and kube-proxy
+
+• How the Kubernetes cluster differs from the RedHat OpenShift?
+OpenShift IS Kubernetes. Just packaged by RedHat with extra tools and strict defaults. It is PAID
+
+Deploy:
+With k8s you need to have code in GitHub, build and image and push to a registry (registry provided if using a cloud k8s solution), do your own CI/CD.
+OpenShift is opinionated and manages the image registry and CI/CD for you (Tekton Argo CD).
+
+Managing:
+K8s has only a basic dashboard and you need Elasticsearch, Grafana, etc.
+OS has a nice web console, Loki + Prometheus built-in
+
+Clusters:
+K8S -> registration, cloud automation, VMs, scripts
+OS -> own installers, auto-scaling, etc.
+
+Security:
+K8S - RBAC, IAM, AUTH
+OS - stricter defaults
+
+• How would be realized deployment of the application (from the repository to the cluster)?
+1. push to GitHub/GitLab -> CI pipeline, tests
+2. CI builds image with proper tag and pushes to registry (private O2 by Azure)
+3. Tag goes into K8S YAML file and CI runs 'kubectl apply'
+4. K8S starts a rolling update
+
+• How would be realized a rolling update (e.g. process of updating parts of the app in different pods/nodes, see Figure 2)?
+
