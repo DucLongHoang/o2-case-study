@@ -1,31 +1,39 @@
 • What are basic parts of the Kubernetes cluster?
-Control Plane + Worker Nodes, with Pod being the smallest deployable unit in k8s (part of worker nodes). Control plane consists of Controller manager, Scheduler, etcd, and API server
-Worker nodes consist of kubelet, container runtime and kube-proxy
+Control Plane + Worker Nodes, with Pod being the smallest deployable unit in k8s (part of worker nodes)
+Control plane consists of:
+  - Controller manager - runs controllers that manage the state of the cluster (deployment controller, replication controller)
+  - Scheduler - schedules pods into worker nodes
+  - etcd - KV store, stores the clusters state
+  - API server - primary interface between the control plane and the rest of the cluster, exposes a REST API
+Worker nodes consist of:
+  - kubelet - daemon running on each worker node, communicates with the control plane (which pods to run etc)
+  - container runtime - pulling images from registry, manages container resources
+  - kube-proxy - network proxy, routes traffic to correct pods, handles load-balancing
 
 • How the Kubernetes cluster differs from the RedHat OpenShift?
 OpenShift IS Kubernetes. Just packaged by RedHat with extra tools and strict defaults. It is PAID
 
 Deploy:
-With k8s you need to have code in GitHub, build and image and push to a registry (registry provided if using a cloud k8s solution), do your own CI/CD.
-OpenShift is opinionated and manages the image registry and CI/CD for you (Tekton Argo CD).
+With k8s you need to have code in GitHub, build and image and push to a registry (registry provided if using a cloud k8s solution), do your own CI/CD
+OpenShift is opinionated and provides tools like Tekton and Argo CD
 
 Managing:
 K8s has only a basic dashboard and you need Elasticsearch, Grafana, etc.
-OS has a nice web console, Loki + Prometheus built-in
+OS has a nice web console, Loki, Prometheus built-in
 
 Clusters:
-K8S -> registration, cloud automation, VMs, scripts
-OS -> own installers, auto-scaling, etc.
+K8S -> cloud automation, VMs, scripts
+OS -> own installers
 
 Security:
 K8S - RBAC, IAM, AUTH
-OS - stricter defaults
+OS - stricter defaults (non-root containers)
 
 • How would be realized deployment of the application (from the repository to the cluster)?
 1. push to GitHub/GitLab -> CI pipeline, tests
-2. CI builds image with proper tag and pushes to registry (private O2 by Azure)
+2. CI builds image with proper tag and pushes to registry (Azure container registry)
 3. Tag goes into K8S YAML file and CI runs 'kubectl apply'
 4. K8S starts a rolling update
 
 • How would be realized a rolling update (e.g. process of updating parts of the app in different pods/nodes, see Figure 2)?
-
+A rolling update is a way to update the pods so that the end user is not affected in using the application. It works by updating one pod at a time, a health check and readiness state is controlled and then it is live. If the pod breaks during update and never becomes ready then the cluster is not affected because other pods are running. We roll back the update
