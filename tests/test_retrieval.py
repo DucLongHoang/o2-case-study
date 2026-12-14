@@ -1,9 +1,9 @@
 import pytest
 
-from o2rag.config import Settings
-from o2rag.data import store_to_chunk
-from o2rag.models import Chunk
-from o2rag.retrieval import Index, reciprocal_rank_fusion, tokenize
+from rag.config import Settings
+from rag.data import store_to_chunk
+from rag.models import Chunk
+from rag.retrieval import Index, reciprocal_rank_fusion, tokenize
 
 ZLICIN_EN = "What is the phone number of the O2 store in OC Metropole Zličín?"
 ZLICIN_CS = "Jaké je telefonní číslo na prodejnu O2 v Metropoli Zličín?"

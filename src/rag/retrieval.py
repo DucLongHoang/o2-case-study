@@ -6,7 +6,7 @@ import numpy as np
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
 
-from o2rag.models import Chunk
+from rag.models import Chunk
 
 RRF_K = 60
 

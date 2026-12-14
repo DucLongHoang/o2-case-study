@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from o2rag.data import load_export
-from o2rag.models import Store
+from rag.data import load_export
+from rag.models import Store
 
 SNAPSHOT = Path(__file__).parent.parent / "data" / "stores-snapshot.json"
 

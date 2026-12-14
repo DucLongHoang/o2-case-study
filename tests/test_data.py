@@ -1,6 +1,6 @@
 from conftest import by_id
 
-from o2rag.data import store_to_chunk
+from rag.data import store_to_chunk
 
 
 def test_zlicin_chunk_has_phone_and_hours(stores):

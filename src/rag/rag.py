@@ -3,8 +3,8 @@ from zoneinfo import ZoneInfo
 
 import anthropic
 
-from o2rag.models import Chunk
-from o2rag.retrieval import Index
+from rag.models import Chunk
+from rag.retrieval import Index
 
 TIMEZONE = ZoneInfo("Europe/Prague")
 MAX_TOKENS = 2000
@@ -54,8 +54,8 @@ def answer(
 
 
 if __name__ == "__main__":
-    from o2rag.config import Settings
-    from o2rag.data import load_export, store_to_chunk
+    from rag.config import Settings
+    from rag.data import load_export, store_to_chunk
 
     settings = Settings()
     stores = load_export(settings.data_path).premises

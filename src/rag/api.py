@@ -4,11 +4,11 @@ import anthropic
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from o2rag.config import Settings
-from o2rag.data import load_export, store_to_chunk
-from o2rag.models import Chunk
-from o2rag.rag import answer
-from o2rag.retrieval import Index
+from rag.config import Settings
+from rag.data import load_export, store_to_chunk
+from rag.models import Chunk
+from rag.rag import answer
+from rag.retrieval import Index
 
 settings = Settings()
 

@@ -1,6 +1,6 @@
 import pytest
 
-from o2rag.eval import GoldenItem, eval_answers, hit_rate, mean_reciprocal_rank
+from rag.eval import GoldenItem, eval_answers, hit_rate, mean_reciprocal_rank
 
 
 def test_hit_rate_counts_misses():

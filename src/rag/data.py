@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from o2rag.models import Chunk, Store, StoreExport
+from rag.models import Chunk, Store, StoreExport
 
 DEFAULT_DESCRIPTION = "Prodejna O2"
 
@@ -47,7 +47,7 @@ def store_to_chunk(store: Store) -> Chunk:
 
 
 if __name__ == "__main__":
-    from o2rag.config import Settings
+    from rag.config import Settings
 
     settings = Settings()
 

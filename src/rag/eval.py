@@ -4,7 +4,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from o2rag.models import Chunk, Store
+from rag.models import Chunk, Store
 
 PHONE_OR_TIME = re.compile(r"\d{3} ?\d{3} ?\d{3}|\d{1,2}:\d{2}")
 
@@ -115,10 +115,10 @@ def eval_answers(
 if __name__ == "__main__":
     import anthropic
 
-    from o2rag.config import Settings
-    from o2rag.data import load_export, store_to_chunk
-    from o2rag.rag import answer
-    from o2rag.retrieval import Index
+    from rag.config import Settings
+    from rag.data import load_export, store_to_chunk
+    from rag.rag import answer
+    from rag.retrieval import Index
 
     settings = Settings()
     stores = load_export(settings.data_path).premises
