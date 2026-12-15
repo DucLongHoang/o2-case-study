@@ -39,7 +39,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: o2-rag-api
-          image: o2-rag-api:v1
+          image: o2-rag-api:v2
           ports:
             - containerPort: 8000
           envFrom:
